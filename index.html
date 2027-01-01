@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fff8ee" />
+  <title>Happy Birthday, Metrin</title>
+  <meta name="description" content="A little interactive birthday gift made for Metrin." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23E25D44'/%3E%3Cpath d='M32 14l4.8 11.2L48 30l-11.2 4.8L32 46l-4.8-11.2L16 30l11.2-4.8z' fill='%23FFF8EE'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="gift-locked">
+  <!-- Subtle tactile paper grain -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Full-viewport celebration confetti canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal top bar -->
+  <header class="topbar" aria-label="Page controls">
+    <a href="#top" class="topbar-brand" id="brand-home">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>For <span data-recipient>Metrin</span></span>
+    </a>
+    <div class="topbar-actions">
+      <button type="button" class="pill-btn" id="sound-toggle" aria-pressed="false" aria-label="Toggle birthday music and sound effects">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path class="sound-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path class="sound-wave" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          <path class="sound-mute" d="M22 9l-6 6M16 9l6 6"></path>
+        </svg>
+        <span id="sound-label">Sound off</span>
+      </button>
+      <button type="button" class="pill-btn pill-btn--ghost" id="music-toggle" aria-pressed="false" hidden>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        <span id="music-label">Play tune</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Chapter progress dots (desktop) -->
+  <nav class="chapter-nav" aria-label="Gift chapters">
+    <a href="#toast" class="chapter-dot active" data-chapter="toast" title="Birthday Toast"><span class="sr-only">Birthday Toast</span></a>
+    <a href="#candles" class="chapter-dot" data-chapter="candles" title="Make a Wish"><span class="sr-only">Make a Wish</span></a>
+    <a href="#letter" class="chapter-dot" data-chapter="letter" title="The Letter"><span class="sr-only">The Letter</span></a>
+    <a href="#appreciation" class="chapter-dot" data-chapter="appreciation" title="Notes for You"><span class="sr-only">Notes for You</span></a>
+    <a href="#coupons" class="chapter-dot" data-chapter="coupons" title="Birthday Coupons"><span class="sr-only">Birthday Coupons</span></a>
+    <a href="#fortune" class="chapter-dot" data-chapter="fortune" title="Year Ahead Wheel"><span class="sr-only">Year Ahead Wheel</span></a>
+  </nav>
+
+  <!-- OPENING CURTAIN: Ribbon-Tied Gift Box -->
+  <section class="unwrap-stage" id="unwrap-stage" aria-label="Unwrap your birthday gift">
+    <div class="unwrap-backdrop-stars" aria-hidden="true">
+      <svg class="twinkle t1" viewBox="0 0 32 32"><path d="M16 2l3.4 10.6L30 16l-10.6 3.4L16 30l-3.4-10.6L2 16l10.6-3.4z" fill="currentColor"/></svg>
+      <svg class="twinkle t2" viewBox="0 0 32 32"><path d="M16 2l3.4 10.6L30 16l-10.6 3.4L16 30l-3.4-10.6L2 16l10.6-3.4z" fill="currentColor"/></svg>
+      <svg class="twinkle t3" viewBox="0 0 32 32"><path d="M16 2l3.4 10.6L30 16l-10.6 3.4L16 30l-3.4-10.6L2 16l10.6-3.4z" fill="currentColor"/></svg>
+      <svg class="twinkle t4" viewBox="0 0 32 32"><path d="M16 2l3.4 10.6L30 16l-10.6 3.4L16 30l-3.4-10.6L2 16l10.6-3.4z" fill="currentColor"/></svg>
+      <svg class="twinkle t5" viewBox="0 0 32 32"><path d="M16 2l3.4 10.6L30 16l-10.6 3.4L16 30l-3.4-10.6L2 16l10.6-3.4z" fill="currentColor"/></svg>
+      <svg class="twinkle t6" viewBox="0 0 32 32"><path d="M16 2l3.4 10.6L30 16l-10.6 3.4L16 30l-3.4-10.6L2 16l10.6-3.4z" fill="currentColor"/></svg>
+    </div>
+
+    <div class="unwrap-inner">
+      <p class="eyebrow unwrap-eyebrow">A small surprise waiting inside</p>
+      <h1 class="unwrap-title">Something special<br />for <em data-recipient>Metrin</em></h1>
+
+      <button type="button" class="gift-box-btn" id="gift-box-btn" aria-label="Tap to unwrap your birthday gift">
+        <div class="gift-shadow" aria-hidden="true"></div>
+        <div class="gift-box" id="gift-box">
+          <!-- Lid + Bow -->
+          <div class="gift-lid">
+            <div class="gift-bow">
+              <span class="bow-loop bow-loop--left"></span>
+              <span class="bow-loop bow-loop--right"></span>
+              <span class="bow-tail bow-tail--left"></span>
+              <span class="bow-tail bow-tail--right"></span>
+              <span class="bow-knot"></span>
+            </div>
+            <div class="lid-band-vertical"></div>
+          </div>
+          <!-- Base -->
+          <div class="gift-body">
+            <div class="body-band-vertical"></div>
+            <div class="body-band-horizontal"></div>
+            <div class="gift-glow" aria-hidden="true"></div>
+            <div class="gift-tag">
+              <span class="gift-tag-string" aria-hidden="true"></span>
+              <span class="gift-tag-hole" aria-hidden="true"></span>
+              <span class="gift-tag-small">To</span>
+              <span class="gift-tag-name" data-recipient>Metrin</span>
+            </div>
+          </div>
+        </div>
+      </button>
+
+      <div class="unwrap-cta-row">
+        <button type="button" class="btn btn--primary" id="open-gift-btn">
+          <span>Open your gift</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="M12 5l7 7-7 7"></path>
+          </svg>
+        </button>
+        <p class="unwrap-hint">Tap the ribbon box (sound optional)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN EXPERIENCE -->
+  <main id="top" class="experience" aria-hidden="true">
+    <!-- CHAPTER 1: Birthday Toast Hero -->
+    <section class="section hero" id="toast">
+      <div class="hero-decor" aria-hidden="true">
+        <svg class="hero-sparkle hs1" viewBox="0 0 40 40"><path d="M20 2l3.8 14.2L38 20l-14.2 3.8L20 38l-3.8-14.2L2 20l14.2-3.8z" fill="#F0A830"/></svg>
+        <svg class="hero-sparkle hs2" viewBox="0 0 40 40"><path d="M20 2l3.8 14.2L38 20l-14.2 3.8L20 38l-3.8-14.2L2 20l14.2-3.8z" fill="#D98292"/></svg>
+        <svg class="hero-sparkle hs3" viewBox="0 0 40 40"><path d="M20 2l3.8 14.2L38 20l-14.2 3.8L20 38l-3.8-14.2L2 20l14.2-3.8z" fill="#4D7C66"/></svg>
+        <svg class="hero-squiggle" viewBox="0 0 180 48" fill="none">
+          <path d="M6 28C28 6 52 46 78 24C104 2 126 42 152 20C160 13 168 12 174 16" stroke="#E25D44" stroke-width="3" stroke-linecap="round" stroke-opacity="0.35"/>
+        </svg>
+      </div>
+
+      <div class="container hero-content">
+        <div class="hero-stamp reveal">
+          <span class="stamp-dot" aria-hidden="true"></span>
+          <span>Celebration Edition · Just for <span data-recipient>Metrin</span></span>
+        </div>
+
+        <h1 class="hero-title reveal">
+          Happy Birthday,<br />
+          <span class="hero-name" data-recipient>Metrin</span><span class="hero-period">.</span>
+        </h1>
+
+        <p class="hero-lead reveal" id="hero-lead">
+          Today is an excuse to pause, eat something ridiculously good, and hear it out loud: the world is genuinely warmer and funnier with you in it.
+        </p>
+
+        <div class="hero-actions reveal">
+          <a href="#candles" class="btn btn--primary">
+            <span>Go to your cake</span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"></path>
+              <path d="M19 12l-7 7-7-7"></path>
+            </svg>
+          </a>
+          <button type="button" class="btn btn--soft" id="confetti-btn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.8 11.3L2 22l10.7-3.79"></path>
+              <path d="M4 3h.01M22 8h.01M15 2h.01M22 20h.01"></path>
+              <path d="M22 2l-2.24.75a2.9 2.9 0 0 0-1.96 3.12v0c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"></path>
+              <path d="M22 13l-.82-.33c-.86-.34-1.82.2-1.98 1.11v0c-.11.7-.72 1.22-1.43 1.22H17"></path>
+              <path d="M11 2l.33.82c.34.86-.2 1.82-1.11 1.98v0C9.52 4.9 9 5.52 9 6.23V7"></path>
+              <path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"></path>
+            </svg>
+            <span id="confetti-label">Pop confetti</span>
+          </button>
+        </div>
+
+        <p class="confetti-quip" id="confetti-quip" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- Wavy paper transition -->
+    <div class="wave-divider wave-divider--to-twilight" aria-hidden="true">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path d="M0,48 C240,120 480,0 720,56 C960,112 1200,16 1440,64 L1440,120 L0,120 Z" fill="#1b1520"/>
+      </svg>
+    </div>
+
+    <!-- CHAPTER 2: Twilight Cake & Blowable Candles -->
+    <section class="section section--twilight" id="candles" data-state="lit">
+      <div class="twilight-stars" aria-hidden="true" id="twilight-stars"></div>
+      <div class="twilight-wish-sky" aria-hidden="true" id="wish-sky"></div>
+      <div class="container twilight-content">
+        <div class="section-head reveal">
+          <span class="chapter-label">Chapter 01 · Make a Wish</span>
+          <h2 class="section-title">Lights down, candles up.</h2>
+          <p class="section-desc" id="candle-status">Tap each flame to blow it out, hold the blow button, or use your mic.</p>
+        </div>
+
+        <div class="cake-stage">
+          <div class="candle-halo" id="candle-halo" aria-hidden="true"></div>
+
+          <!-- Handcrafted layered SVG birthday cake -->
+          <div class="cake-wrap">
+            <svg class="cake-svg" viewBox="0 0 420 340" role="img" aria-label="Birthday cake with five lit candles">
+              <defs>
+                <linearGradient id="plateGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f6ebda"/>
+                  <stop offset="100%" stop-color="#d5c0a4"/>
+                </linearGradient>
+                <linearGradient id="tierBottomGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#f2d5c4"/>
+                  <stop offset="50%" stop-color="#fae8dc"/>
+                  <stop offset="100%" stop-color="#e3bfa9"/>
+                </linearGradient>
+                <linearGradient id="tierTopGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#ebb4be"/>
+                  <stop offset="52%" stop-color="#f8d2d9"/>
+                  <stop offset="100%" stop-color="#d89aa6"/>
+                </linearGradient>
+                <linearGradient id="icingCream" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fffaf3"/>
+                  <stop offset="100%" stop-color="#f4e4ce"/>
+                </linearGradient>
+                <radialGradient id="flameGlow" cx="50%" cy="60%" r="55%">
+                  <stop offset="0%" stop-color="#ffe78f" stop-opacity="0.95"/>
+                  <stop offset="45%" stop-color="#ffaa38" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#ff7a29" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="flameOuter" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#e25d44"/>
+                  <stop offset="50%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#fde68a"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Plate shadow -->
+              <ellipse cx="210" cy="308" rx="166" ry="18" fill="#0d0912" opacity="0.45"/>
+              <!-- Stand & Plate -->
+              <path d="M180 282h60l14 22h-88z" fill="#c9b091"/>
+              <ellipse cx="210" cy="284" rx="158" ry="20" fill="url(#plateGrad)"/>
+              <ellipse cx="210" cy="279" rx="146" ry="15" fill="#fff7ec"/>
+
+              <!-- Bottom tier -->
+              <path d="M84 205 v62 c0 12 56 22 126 22 s126-10 126-22 v-62z" fill="url(#tierBottomGrad)"/>
+              <!-- Bottom tier golden ribbon band -->
+              <path d="M84 246 c42 12 210 12 252 0 v10 c-42 12 -210 12 -252 0z" fill="#e2a84b" opacity="0.72"/>
+              <ellipse cx="210" cy="205" rx="126" ry="18" fill="#f5dfd0"/>
+
+              <!-- Bottom cream frosting drips -->
+              <path d="M84 205 c0 14 14 22 22 12 c8 22 28 24 34 6 c8 28 32 30 38 4 c10 20 34 22 44 2 c8 28 34 30 42 4 c10 20 32 18 38-2 c8 18 28 16 34-6 c0 0 0-16 0-20 c-52 16 -200 16 -252 0z" fill="url(#icingCream)"/>
+
+              <!-- Top tier -->
+              <path d="M118 136 v62 c0 10 41 18 92 18 s92-8 92-18 v-62z" fill="url(#tierTopGrad)"/>
+              <ellipse cx="210" cy="136" rx="92" ry="14" fill="#fff7ed"/>
+              <!-- Top frosting drips -->
+              <path d="M118 136 c0 12 12 20 18 10 c6 24 22 24 28 4 c8 26 26 26 32 2 c6 18 26 20 34 0 c8 26 24 26 30 2 c8 20 22 18 26-2 c6 12 16 10 16-4 v-12 c-44 12 -140 12 -184 0z" fill="url(#icingCream)"/>
+
+              <!-- Sprinkles -->
+              <g opacity="0.9">
+                <rect x="142" y="132" width="8" height="3" rx="1.5" transform="rotate(-24 146 133)" fill="#e25d44"/>
+                <rect x="172" y="139" width="8" height="3" rx="1.5" transform="rotate(18 176 140)" fill="#4d7c66"/>
+                <rect x="205" y="134" width="8" height="3" rx="1.5" transform="rotate(-12 209 135)" fill="#f0a830"/>
+                <rect x="236" y="138" width="8" height="3" rx="1.5" transform="rotate(26 240 139)" fill="#e25d44"/>
+                <rect x="266" y="132" width="8" height="3" rx="1.5" transform="rotate(-18 270 133)" fill="#4d7c66"/>
+                <circle cx="156" cy="236" r="3" fill="#e25d44"/>
+                <circle cx="192" cy="242" r="3" fill="#4d7c66"/>
+                <circle cx="228" cy="238" r="3" fill="#d98292"/>
+                <circle cx="264" cy="234" r="3" fill="#f0a830"/>
+              </g>
+
+              <!-- Decorative berries on top rim -->
+              <g>
+                <circle cx="132" cy="133" r="6.5" fill="#d9534f"/>
+                <circle cx="130" cy="131" r="1.8" fill="#ffb8b6"/>
+                <circle cx="288" cy="133" r="6.5" fill="#d9534f"/>
+                <circle cx="286" cy="131" r="1.8" fill="#ffb8b6"/>
+              </g>
+
+              <!-- Five Interactive Candles -->
+              <g class="candle is-lit" data-candle="0" role="button" tabindex="0" aria-label="Candle 1, lit. Press to blow out.">
+                <rect x="147" y="92" width="12" height="42" rx="4" fill="#fff7ed"/>
+                <path d="M147 104l12-6v6l-12 6zM147 118l12-6v6l-12 6z" fill="#e25d44"/>
+                <line x1="153" y1="92" x2="153" y2="85" stroke="#2c1d18" stroke-width="2" stroke-linecap="round"/>
+                <g class="flame-group">
+                  <circle cx="153" cy="74" r="24" fill="url(#flameGlow)"/>
+                  <path class="flame-outer" d="M153 56c8 12 9 20 0 28c-9-8-8-16 0-28z" fill="url(#flameOuter)"/>
+                  <path class="flame-inner" d="M153 66c3.8 5.5 4.2 10 0 14c-4.2-4-3.8-8.5 0-14z" fill="#fff9db"/>
+                </g>
+                <path class="smoke-path" d="M153 84c-6-10 8-18 0-30s10-20 2-32" fill="none" stroke="#e8ddd2" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="135" y="46" width="36" height="90" fill="transparent"/>
+              </g>
+
+              <g class="candle is-lit" data-candle="1" role="button" tabindex="0" aria-label="Candle 2, lit. Press to blow out.">
+                <rect x="176" y="84" width="12" height="48" rx="4" fill="#fff7ed"/>
+                <path d="M176 96l12-6v6l-12 6zM176 112l12-6v6l-12 6z" fill="#4d7c66"/>
+                <line x1="182" y1="84" x2="182" y2="77" stroke="#2c1d18" stroke-width="2" stroke-linecap="round"/>
+                <g class="flame-group">
+                  <circle cx="182" cy="66" r="24" fill="url(#flameGlow)"/>
+                  <path class="flame-outer" d="M182 48c8 12 9 20 0 28c-9-8-8-16 0-28z" fill="url(#flameOuter)"/>
+                  <path class="flame-inner" d="M182 58c3.8 5.5 4.2 10 0 14c-4.2-4-3.8-8.5 0-14z" fill="#fff9db"/>
+                </g>
+                <path class="smoke-path" d="M182 76c6-12-8-18 2-32s-8-18 0-30" fill="none" stroke="#e8ddd2" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="164" y="38" width="36" height="96" fill="transparent"/>
+              </g>
+
+              <g class="candle is-lit" data-candle="2" role="button" tabindex="0" aria-label="Candle 3, lit. Press to blow out.">
+                <rect x="204" y="76" width="12" height="58" rx="4" fill="#fff7ed"/>
+                <path d="M204 90l12-6v6l-12 6zM204 106l12-6v6l-12 6zM204 122l12-6v6l-12 6z" fill="#f0a830"/>
+                <line x1="210" y1="76" x2="210" y2="69" stroke="#2c1d18" stroke-width="2" stroke-linecap="round"/>
+                <g class="flame-group">
+                  <circle cx="210" cy="58" r="26" fill="url(#flameGlow)"/>
+                  <path class="flame-outer" d="M210 40c8.5 12 9.5 21 0 29c-9.5-8-8.5-17 0-29z" fill="url(#flameOuter)"/>
+                  <path class="flame-inner" d="M210 50c4 5.5 4.5 10.5 0 14.5c-4.5-4-4-9 0-14.5z" fill="#fff9db"/>
+                </g>
+                <path class="smoke-path" d="M210 68c-7-10 9-18 0-32s8-18-1-28" fill="none" stroke="#e8ddd2" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="192" y="30" width="36" height="106" fill="transparent"/>
+              </g>
+
+              <g class="candle is-lit" data-candle="3" role="button" tabindex="0" aria-label="Candle 4, lit. Press to blow out.">
+                <rect x="232" y="84" width="12" height="48" rx="4" fill="#fff7ed"/>
+                <path d="M232 98l12-6v6l-12 6zM232 114l12-6v6l-12 6z" fill="#d98292"/>
+                <line x1="238" y1="84" x2="238" y2="77" stroke="#2c1d18" stroke-width="2" stroke-linecap="round"/>
+                <g class="flame-group">
+                  <circle cx="238" cy="66" r="24" fill="url(#flameGlow)"/>
+                  <path class="flame-outer" d="M238 48c8 12 9 20 0 28c-9-8-8-16 0-28z" fill="url(#flameOuter)"/>
+                  <path class="flame-inner" d="M238 58c3.8 5.5 4.2 10 0 14c-4.2-4-3.8-8.5 0-14z" fill="#fff9db"/>
+                </g>
+                <path class="smoke-path" d="M238 76c6-10-9-19 1-31s-6-19 2-30" fill="none" stroke="#e8ddd2" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="220" y="38" width="36" height="96" fill="transparent"/>
+              </g>
+
+              <g class="candle is-lit" data-candle="4" role="button" tabindex="0" aria-label="Candle 5, lit. Press to blow out.">
+                <rect x="261" y="92" width="12" height="42" rx="4" fill="#fff7ed"/>
+                <path d="M261 104l12-6v6l-12 6zM261 118l12-6v6l-12 6z" fill="#e25d44"/>
+                <line x1="267" y1="92" x2="267" y2="85" stroke="#2c1d18" stroke-width="2" stroke-linecap="round"/>
+                <g class="flame-group">
+                  <circle cx="267" cy="74" r="24" fill="url(#flameGlow)"/>
+                  <path class="flame-outer" d="M267 56c8 12 9 20 0 28c-9-8-8-16 0-28z" fill="url(#flameOuter)"/>
+                  <path class="flame-inner" d="M267 66c3.8 5.5 4.2 10 0 14c-4.2-4-3.8-8.5 0-14z" fill="#fff9db"/>
+                </g>
+                <path class="smoke-path" d="M267 84c-6-12 8-16 0-30s7-18 1-30" fill="none" stroke="#e8ddd2" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="249" y="46" width="36" height="90" fill="transparent"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Blow controls -->
+        <div class="cake-controls">
+          <button type="button" class="btn btn--gold" id="blow-btn">
+            <span class="blow-progress" aria-hidden="true"></span>
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.59 4.59A2 2 0 1 1 11 8H2"></path>
+              <path d="M12.59 19.41A2 2 0 1 0 14 16H2"></path>
+              <path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2"></path>
+            </svg>
+            <span id="blow-btn-label">Hold to blow out</span>
+          </button>
+          <button type="button" class="btn btn--outline-light" id="mic-btn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+            <span id="mic-btn-label">Use mic to blow</span>
+          </button>
+          <button type="button" class="btn btn--outline-light" id="relight-btn" hidden>
+            <span>Relight candles</span>
+          </button>
+        </div>
+
+        <p class="mic-feedback" id="mic-feedback" role="status" aria-live="polite"></p>
+
+        <!-- Secret Wish Jar -->
+        <form class="wish-form" id="wish-form" autocomplete="off">
+          <label for="wish-input" class="wish-label">Seal a secret wish in the stars</label>
+          <div class="wish-input-row">
+            <input type="text" id="wish-input" maxlength="120" placeholder="Type a wish just for yourself..." />
+            <button type="submit" class="btn btn--gold-sm">Send up</button>
+          </div>
+          <p class="wish-privacy" id="wish-feedback">Private to your screen — never sent or stored anywhere.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Wave back to warm cream -->
+    <div class="wave-divider wave-divider--from-twilight" aria-hidden="true">
+      <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+        <path d="M0,32 C320,108 640,8 960,72 C1160,110 1320,40 1440,56 L1440,120 L0,120 Z" fill="#fff8ee"/>
+      </svg>
+    </div>
+
+    <!-- CHAPTER 3: Wax-Sealed Letter -->
+    <section class="section" id="letter">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="chapter-label">Chapter 02 · A Note for You</span>
+          <h2 class="section-title">Break the seal.</h2>
+          <p class="section-desc">No rush — tap the wax stamp when you're ready to read.</p>
+        </div>
+
+        <div class="envelope-scene reveal">
+          <div class="envelope-wrap" id="envelope-wrap">
+            <!-- Letter sheet inside envelope -->
+            <article class="letter-sheet" id="letter-sheet" aria-live="polite">
+              <div class="letter-header-line">
+                <span class="letter-tag">Birthday Letter</span>
+                <span class="letter-stamp-mini" aria-hidden="true">No. 01</span>
+              </div>
+              <p class="letter-greeting" id="letter-greeting">Dear Metrin,</p>
+              <div class="letter-body" id="letter-body"></div>
+              <p class="letter-signoff" id="letter-signoff">— Always cheering for you</p>
+              <div class="letter-footer-actions">
+                <button type="button" class="text-link-btn" id="refold-btn">Fold back into envelope</button>
+              </div>
+            </article>
+
+            <!-- Envelope shell -->
+            <button type="button" class="envelope" id="envelope-btn" aria-expanded="false" aria-controls="letter-sheet" aria-label="Open the wax-sealed birthday letter for Metrin">
+              <span class="envelope-back" aria-hidden="true"></span>
+              <span class="envelope-flap" aria-hidden="true"></span>
+              <span class="envelope-pocket" aria-hidden="true"></span>
+              <span class="envelope-address" aria-hidden="true">
+                <span class="addr-label">Hand delivered to</span>
+                <span class="addr-name" data-recipient>Metrin</span>
+              </span>
+              <span class="wax-seal" aria-hidden="true">
+                <span class="wax-seal-ring">
+                  <span class="wax-monogram" id="wax-monogram">M</span>
+                </span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4: Flip Polaroid Notes -->
+    <section class="section section--tinted" id="appreciation">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="chapter-label">Chapter 03 · Little Reminders</span>
+          <h2 class="section-title">Five things worth saying out loud.</h2>
+          <p class="section-desc">Tap any card to flip it over and read the note on the back.</p>
+        </div>
+
+        <div class="deck-meta reveal">
+          <span class="deck-progress" id="deck-progress">0 of 5 flipped</span>
+          <div class="deck-actions">
+            <button type="button" class="text-link-btn" id="flip-all-btn">Flip all</button>
+            <button type="button" class="text-link-btn" id="shuffle-btn">Reshuffle</button>
+          </div>
+        </div>
+
+        <div class="polaroid-grid" id="polaroid-grid"></div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 5: Redeemable Birthday Coupons -->
+    <section class="section" id="coupons">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="chapter-label">Chapter 04 · Official Vouchers</span>
+          <h2 class="section-title">Cash these in whenever.</h2>
+          <p class="section-desc">No expiration date, no fine print. Click a ticket to stamp and claim it.</p>
+        </div>
+
+        <div class="coupon-grid" id="coupon-grid"></div>
+
+        <div class="coupon-footer">
+          <p class="coupon-note">Screenshot your stamped voucher and send it over anytime to redeem.</p>
+          <button type="button" class="text-link-btn" id="reset-coupons-btn" hidden>Reset stamps</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 6: Spin the Year-Ahead Wheel -->
+    <section class="section section--tinted" id="fortune">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="chapter-label">Chapter 05 · Completely Unscientific Forecast</span>
+          <h2 class="section-title">Spin your year ahead.</h2>
+          <p class="section-desc">Give the wheel a flick to see what good energy is heading your way next.</p>
+        </div>
+
+        <div class="wheel-layout reveal">
+          <div class="wheel-shell">
+            <div class="wheel-pointer" aria-hidden="true">
+              <svg viewBox="0 0 36 44">
+                <path d="M18 42L4 12C2 7 6 2 11 2h14c5 0 9 5 7 10L18 42z" fill="#241a15" stroke="#fff8ee" stroke-width="3"/>
+                <circle cx="18" cy="12" r="4" fill="#f0a830"/>
+              </svg>
+            </div>
+            <svg id="fortune-wheel" class="fortune-wheel" viewBox="0 0 360 360" role="img" aria-label="Year ahead fortune wheel"></svg>
+            <button type="button" class="wheel-hub" id="spin-btn" aria-label="Spin the year ahead wheel">
+              <span>SPIN</span>
+            </button>
+          </div>
+
+          <div class="fortune-readout" id="fortune-readout">
+            <span class="readout-tag" id="readout-tag">Ready to roll</span>
+            <h3 class="readout-title" id="readout-title">Your next chapter is waiting</h3>
+            <p class="readout-desc" id="readout-desc">Hit the center button and let fate pick the very first plot twist of your new year.</p>
+            <button type="button" class="btn btn--primary" id="spin-cta-btn">Spin the wheel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINALE: Keepsake Card & Replay -->
+    <footer class="section finale" id="finale">
+      <div class="container finale-inner reveal">
+        <div class="finale-ornament" aria-hidden="true">
+          <svg viewBox="0 0 120 24" fill="none">
+            <line x1="0" y1="12" x2="46" y2="12" stroke="#d5c0a4" stroke-width="1.5"/>
+            <path d="M60 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#e25d44"/>
+            <line x1="74" y1="12" x2="120" y2="12" stroke="#d5c0a4" stroke-width="1.5"/>
+          </svg>
+        </div>
+
+        <h2 class="finale-title">Here's to a bright one, <em data-recipient>Metrin</em>.</h2>
+        <p class="finale-sub">Save a printable keepsake card for your camera roll, or wrap it all back up and replay from the beginning.</p>
+
+        <div class="finale-actions">
+          <button type="button" class="btn btn--primary" id="download-card-btn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download keepsake card</span>
+          </button>
+          <button type="button" class="btn btn--soft" id="rewrap-btn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span>Replay gift</span>
+          </button>
+          <button type="button" class="btn btn--soft" id="copy-link-btn">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span id="copy-link-label">Copy link</span>
+          </button>
+        </div>
+
+        <p class="footer-note">Made with care for <span data-recipient>Metrin</span> · Happy Birthday</p>
+      </div>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
